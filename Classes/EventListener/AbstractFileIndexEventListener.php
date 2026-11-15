@@ -16,7 +16,7 @@ abstract class AbstractFileIndexEventListener
 {
     protected function recordUpdatedOrCreated($data)
     {
-        if ($data['type'] === File::FILETYPE_IMAGE) {
+        if ($data['type'] === \TYPO3\CMS\Core\Resource\FileType::IMAGE->value) {
             /** @var ResourceStorage $storage */
             $storage = GeneralUtility::makeInstance(ResourceFactory::class)->getStorageObject((int)$data['storage']);
 
