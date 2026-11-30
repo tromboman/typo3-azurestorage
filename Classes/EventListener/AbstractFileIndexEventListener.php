@@ -14,11 +14,16 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 abstract class AbstractFileIndexEventListener
 {
+    public function __construct(
+        protected readonly ResourceStorageRepository $storageRepository,
+    ) {
+    }
+    
     protected function recordUpdatedOrCreated($data)
     {
         if ($data['type'] === \TYPO3\CMS\Core\Resource\FileType::IMAGE->value) {
             /** @var ResourceStorage $storage */
-            $storage = GeneralUtility::makeInstance(ResourceFactory::class)->getStorageObject((int)$data['storage']);
+            $storage = $this->storageRepository->getStorageObject((int)$data['storage']);
 
             // only process our driver
             if ($storage->getDriverType() !== StorageDriver::class) {
