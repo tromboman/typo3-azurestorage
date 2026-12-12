@@ -10,15 +10,20 @@ use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\Index\MetaDataRepository;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 abstract class AbstractFileIndexEventListener
 {
+    public function __construct(
+        protected readonly StorageRepository $storageRepository,
+        protected readonly MetaDataRepository $metaDataRepository,
+    ) {}
+
     protected function recordUpdatedOrCreated($data)
     {
         if ($data['type'] === \TYPO3\CMS\Core\Resource\FileType::IMAGE->value) {
-            /** @var ResourceStorage $storage */
-            $storage = GeneralUtility::makeInstance(ResourceFactory::class)->getStorageObject((int)$data['storage']);
+            $storage = $this->storageRepository->getStorageObject((int)$data['storage']);
 
             // only process our driver
             if ($storage->getDriverType() !== StorageDriver::class) {
@@ -29,8 +34,6 @@ abstract class AbstractFileIndexEventListener
             $imageDimensions = Extractor::getImageDimensions($file);
 
             if ($imageDimensions !== null) {
-                /** @var MetaDataRepository $metaDataRepository */
-                $metaDataRepository = GeneralUtility::makeInstance(MetaDataRepository::class);
                 $metaData = $metaDataRepository->findByFileUid($data['uid']);
 
                 $metaData['width'] = $imageDimensions[0];

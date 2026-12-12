@@ -7,6 +7,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class FixMimeType extends Command
@@ -16,6 +17,12 @@ class FixMimeType extends Command
         'jpeg' => 'image/jpeg',
         'png' => 'image/png',
     ];
+
+    public function __construct(
+        protected readonly StorageRepository $storageRepository,
+    ) {
+        parent::__construct();
+    }
 
     /**
      * Configure the command by defining the name, options and arguments
@@ -43,8 +50,9 @@ class FixMimeType extends Command
         $io->title($this->getDescription());
         $storageId = (int)$input->getArgument('storageId');
 
-        $resourceFactory = GeneralUtility::makeInstance(ResourceFactory::class);
-        $storage = $resourceFactory->getStorageObject($storageId);
+        //$resourceFactory = GeneralUtility::makeInstance(ResourceFactory::class);
+        //$storage = $resourceFactory->getStorageObject($storageId);
+        $storage = $this->storageRepository->getStorageObject($storageId);
 
         if (!$storage || $storage->getDriverType() !== 'B3N\AzureStorage\TYPO3\Driver\StorageDriver') {
             $io->writeln('Invalid storage. This Command only works with azure storages.');
